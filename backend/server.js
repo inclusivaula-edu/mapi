@@ -37,6 +37,11 @@ import { loadModules }        from "./core/moduleLoader.js";
 import { runMAPI }            from "./core/orchestrator.js";
 import { routeTask }          from "./ai/router.js";
 import { tenantHook }         from "./tenant/tenantHook.js";
+import { juridicoAgent }     from "./agents/juridico/JuridicoAgent.js";
+import {
+  createSession, getSession, listSessions, appendMessages,
+  updateSessionTitle, listDocuments, getDocument, linkDocumentToSession,
+} from "./skills/juridico/sessionService.js";
 import { registerOrgRoutes }       from "./routes/org.routes.js";
 import { registerDashboardRoutes } from "./routes/dashboard.routes.js";
 
@@ -104,7 +109,7 @@ if (fs.existsSync(frontendPath)) {
 
 // ── ROTAS ABERTAS ────────────────────────────────────────────
 // AUTH_OPEN: sem JWT obrigatório
-const AUTH_OPEN_ROUTES   = ["/webhooks/", "/health", "/auth/login", "/favicon.ico", "/assets/"];
+const AUTH_OPEN_ROUTES   = ["/webhooks/", "/health", "/auth/login", "/auth/register", "/favicon.ico", "/assets/"];
 // TENANT_OPEN: JWT obrigatório mas sem tenant resolvido (usuário sem org ainda)
 const TENANT_OPEN_ROUTES = [...AUTH_OPEN_ROUTES, "/org/register"];
 
@@ -163,6 +168,67 @@ app.post("/auth/login", {
   } catch (err) {
     app.log.error({ route: "/auth/login", err: err.message });
     return reply.code(500).send({ error: "AUTH_ERROR" });
+  }
+});
+
+// ── AUTH: REGISTER ──────────────────────────────────────────
+app.post("/auth/register", {
+  config: { rateLimit: { max: 5, timeWindow: "1 hour" } },
+}, async (req, reply) => {
+  try {
+    const { email, password, orgName } = req.body ?? {};
+    if (!email || !password || !orgName?.trim()) {
+      return reply.code(400).send({ error: "MISSING_FIELDS", required: ["email", "password", "orgName"] });
+    }
+    if (password.length < 6) {
+      return reply.code(400).send({ error: "PASSWORD_TOO_SHORT", min: 6 });
+    }
+
+    const { data: authData, error: authErr } = await supabaseAuth.auth.signUp({ email, password });
+    if (authErr) {
+      const msg = authErr.message?.includes("already registered") ? "USER_ALREADY_EXISTS" : "SIGNUP_ERROR";
+      return reply.code(msg === "USER_ALREADY_EXISTS" ? 409 : 400).send({ error: msg, detail: authErr.message });
+    }
+
+    const userId = authData.user?.id;
+    if (!userId) {
+      return reply.code(500).send({ error: "SIGNUP_NO_USER" });
+    }
+
+    const slug = orgName.trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
+    const { data: org, error: orgErr } = await supabase
+      .from("organizations")
+      .insert({ name: orgName.trim(), slug, plan_id: "trial" })
+      .select().single();
+
+    if (orgErr) {
+      return reply.code(orgErr.code === "23505" ? 409 : 500).send({
+        error: orgErr.code === "23505" ? "ORG_ALREADY_EXISTS" : "ORG_CREATE_ERROR",
+      });
+    }
+
+    const trialEnd = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+    await supabase.from("subscriptions").insert({
+      organization_id: org.id, plan_id: "trial", status: "active",
+      current_period_start: new Date().toISOString(),
+      current_period_end: trialEnd.toISOString(),
+    });
+
+    await supabase.from("members").insert({
+      organization_id: org.id, user_id: userId, role: "admin",
+    });
+
+    const { data: loginData } = await supabaseAuth.auth.signInWithPassword({ email, password });
+
+    return reply.code(201).send({
+      access_token: loginData?.session?.access_token ?? null,
+      user: { id: userId, email },
+      org,
+      trialEndsAt: trialEnd,
+    });
+  } catch (err) {
+    app.log.error({ route: "/auth/register", err: err.message });
+    return reply.code(500).send({ error: "REGISTER_ERROR" });
   }
 });
 
@@ -435,7 +501,108 @@ app.post("/ai/report/pdf", { preHandler: billingGuard }, async (req, reply) => {
   }
 });
 
-// ── AI: JURÍDICO ─────────────────────────────────────────────
+// ── JURÍDICO: SESSÕES E CHAT ─────────────────────────────────
+app.get("/api/juridico/sessions", async (req, reply) => {
+  try {
+    const sessions = await listSessions(req.tenant.orgId, req.user.id);
+    return reply.send(sessions);
+  } catch (err) {
+    app.log.error({ route: "/api/juridico/sessions", err: err.message });
+    return reply.code(500).send({ error: err.message });
+  }
+});
+
+app.post("/api/juridico/sessions", async (req, reply) => {
+  try {
+    const session = await createSession(req.tenant.orgId, req.user.id, req.body?.title);
+    return reply.send(session);
+  } catch (err) {
+    app.log.error({ route: "POST /api/juridico/sessions", err: err.message });
+    return reply.code(500).send({ error: err.message });
+  }
+});
+
+app.get("/api/juridico/sessions/:id", async (req, reply) => {
+  try {
+    const session = await getSession(req.params.id, req.tenant.orgId);
+    if (!session) return reply.code(404).send({ error: "SESSION_NOT_FOUND" });
+    return reply.send(session);
+  } catch (err) {
+    return reply.code(500).send({ error: err.message });
+  }
+});
+
+app.get("/api/juridico/documents", async (req, reply) => {
+  try {
+    const docs = await listDocuments(req.tenant.orgId, req.user.id);
+    return reply.send(docs);
+  } catch (err) {
+    app.log.error({ route: "/api/juridico/documents", err: err.message });
+    return reply.code(500).send({ error: err.message });
+  }
+});
+
+app.get("/api/juridico/documents/:id", async (req, reply) => {
+  try {
+    const doc = await getDocument(req.params.id, req.tenant.orgId);
+    if (!doc) return reply.code(404).send({ error: "DOC_NOT_FOUND" });
+    return reply.send(doc);
+  } catch (err) {
+    return reply.code(500).send({ error: err.message });
+  }
+});
+
+app.post("/ai/juridico/chat", { preHandler: billingGuard }, async (req, reply) => {
+  try {
+    const { message, sessionId } = req.body ?? {};
+    if (!message?.trim()) return reply.code(400).send({ error: "MISSING_INPUT", required: ["message"] });
+
+    let session = null;
+    let sessionMessages = [];
+
+    if (sessionId) {
+      session = await getSession(sessionId, req.tenant.orgId);
+      if (session) {
+        // Clean stored messages → only role + content for OpenAI
+        sessionMessages = (session.messages ?? [])
+          .filter(m => m.role === "user" || m.role === "assistant")
+          .map(m => ({ role: m.role, content: m.content }));
+      }
+    }
+
+    if (!session) {
+      session = await createSession(req.tenant.orgId, req.user.id, message.slice(0, 60));
+    }
+
+    const result = await juridicoAgent.chat({
+      message,
+      sessionMessages,
+      context: {
+        userId: req.user.id,
+        organizationId: req.tenant.orgId,
+        sessionId: session.id,
+      },
+    });
+
+    const assistantContent = result.type === "document" ? JSON.stringify(result.content) : result.content;
+    const newMessages = [
+      { role: "user", content: message },
+      { role: "assistant", content: assistantContent, _type: result.type, _documentId: result.documentId },
+    ];
+    await appendMessages(session.id, newMessages);
+
+    if (result.documentId) {
+      await linkDocumentToSession(session.id, result.documentId);
+    }
+
+    return reply.send({ ...result, sessionId: session.id });
+  } catch (err) {
+    app.log.error({ route: "/ai/juridico/chat", err: err.message });
+    return reply.code(500).send({ error: "JURIDICO_ERROR", ...(isDev && { detail: err.message }) });
+  }
+});
+
+// ── AI: JURÍDICO (legacy) ────────────────────────────────────
 app.post("/ai/juridico", { preHandler: billingGuard }, async (req, reply) => {
   try {
     const { skill, area, descricao, tipo, partes, questao, fatos,
@@ -665,6 +832,27 @@ import { parseEditalFromBuffer } from "./skills/licitacoes/parseEditalUpload.js"
 
 await app.register(multipart, { limits: { fileSize: 10 * 1024 * 1024 } });
 
+app.post("/api/upload-contrato", { preHandler: billingGuard }, async (req, reply) => {
+  try {
+    const file = await req.file();
+    if (!file) return reply.code(400).send({ error: "Nenhum arquivo enviado" });
+
+    const buffer = await file.toBuffer();
+    const result = await parseEditalFromBuffer(buffer, file.mimetype, file.filename);
+
+    return reply.send({
+      text: result.text,
+      pages: result.pages,
+      filename: result.filename,
+      method: result.method,
+      chars: result.text.length,
+    });
+  } catch (err) {
+    app.log.error({ route: "/api/upload-contrato", err: err.message });
+    return reply.code(400).send({ error: err.message });
+  }
+});
+
 app.post("/api/upload-edital", { preHandler: billingGuard }, async (req, reply) => {
   try {
     const file = await req.file();
@@ -690,7 +878,7 @@ app.post("/api/upload-edital", { preHandler: billingGuard }, async (req, reply) 
 app.post("/webhooks/billing", webhookController);
 
 // ── START + GRACEFUL SHUTDOWN ────────────────────────────────
-const PORT = process.env.PORT ?? 3000;
+const PORT = process.env.PORT ?? 3005;
 app.listen({ port: PORT, host: "0.0.0.0" }).then(() => {
   app.log.info(`MAPI v6.0 (B2B) rodando na porta ${PORT}`);
 });

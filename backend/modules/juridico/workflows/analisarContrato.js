@@ -13,8 +13,8 @@ export default async function analisarContrato({ input, context }) {
   if (!contrato?.trim() && !input?.trim()) {
     throw new Error("MISSING_INPUT: texto do contrato é obrigatório");
   }
-  if ((contrato ?? input).length > 15000) {
-    throw new Error("CONTRATO_TOO_LONG: máximo 15.000 caracteres");
+  if ((contrato ?? input).length > 50000) {
+    throw new Error("CONTRATO_TOO_LONG: máximo 50.000 caracteres");
   }
 
   return juridicoAgent.run({

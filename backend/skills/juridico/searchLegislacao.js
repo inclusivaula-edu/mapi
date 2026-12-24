@@ -1,32 +1,27 @@
 import { supabase } from "../../services/dbService.js";
 import { chat } from "../../services/aiService.js";
 
-/**
- * SKILL: searchLegislacao
- *
- * Busca legislação brasileira relevante para um tema jurídico.
- * Tenta base local curada primeiro (leis, decretos, normas cadastradas
- * pela organização), depois fallback via IA com legislação conhecida.
- *
- * @param {string} tema     - Tema jurídico (ex: "rescisão contratual CLT")
- * @param {string} area     - Área do direito (ex: "trabalhista", "civil", "tributário")
- * @param {string} orgId    - ID da organização para filtrar base local
- * @returns {Promise<Array<{lei: string, artigo: string, ementa: string}>>}
- */
 export async function searchLegislacao(tema, area, orgId) {
-  // 1. Tenta base local da organização (normas cadastradas pelo admin)
-  if (orgId) {
-    const { data } = await supabase
-      .from("legal_references")
-      .select("lei, artigo, ementa, tipo")
-      .eq("organization_id", orgId)
-      .ilike("ementa", `%${tema}%`)
-      .limit(5);
+  // 1. Base local: org-specific + global seeds (organization_id IS NULL)
+  let query = supabase
+    .from("legal_references")
+    .select("lei, artigo, ementa, tipo")
+    .ilike("ementa", `%${tema}%`)
+    .limit(8);
 
-    if (data?.length > 0) return data;
+  if (area) query = query.eq("area", area);
+
+  // Filter: belongs to this org OR is a global seed
+  if (orgId) {
+    query = query.or(`organization_id.eq.${orgId},organization_id.is.null`);
+  } else {
+    query = query.is("organization_id", null);
   }
 
-  // 2. Fallback via IA — legislação brasileira conhecida até o corte de treinamento
+  const { data } = await query;
+  if (data?.length > 0) return data;
+
+  // 2. Fallback via IA
   try {
     const raw = await chat({
       system: `Você é especialista em direito brasileiro.

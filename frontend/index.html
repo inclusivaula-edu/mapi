@@ -95,7 +95,8 @@
     .tag.lgpd { background: #2d1040; color: var(--lgpd); }
 
     /* ── MÓDULO ── */
-    #view-edu, #view-jur, #view-lic, #view-lgpd { padding: 2rem; max-width: 860px; margin: 0 auto; }
+    #view-edu, #view-lic, #view-lgpd { padding: 2rem; max-width: 860px; margin: 0 auto; }
+    #view-jur { padding: 1rem 1.5rem; max-width: 1200px; margin: 0 auto; }
     .module-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
     .module-header h2 { font-size: 1.5rem; }
     .back-btn { background: none; border: none; color: var(--muted); cursor: pointer;
@@ -110,6 +111,61 @@
     .skill-tab.active.lic { background: var(--lic); color: #0a0a0f; border-color: var(--lic); }
     .skill-tab.active.lgpd { background: var(--lgpd); color: #0a0a0f; border-color: var(--lgpd); }
     .skill-tab:hover:not(.active) { color: var(--text); border-color: var(--muted); }
+    /* JURÍDICO WORKSPACE */
+    .jur-workspace { display: flex; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface); height: 75vh; min-height: 500px; }
+    .jur-sidebar { width: 240px; min-width: 240px; background: var(--bg); border-right: 1px solid var(--border); padding: 12px; overflow-y: auto; }
+    .jur-sidebar-section { margin-bottom: 16px; }
+    .jur-sidebar-section h4 { letter-spacing: 0.5px; }
+    .jur-list { display: flex; flex-direction: column; gap: 4px; }
+    .jur-list-item { padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background 0.15s; }
+    .jur-list-item:hover { background: var(--surface); }
+    .jur-list-item.active { background: var(--jur); color: #0a0a0f; font-weight: 600; }
+    .jur-list-item .jur-item-date { font-size: 0.7rem; color: var(--muted); display: block; margin-top: 2px; }
+    .jur-action-btn { display: block; width: 100%; padding: 7px 10px; margin-bottom: 4px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--text); font-size: 0.8rem; text-align: left; cursor: pointer; transition: all 0.15s; }
+    .jur-action-btn:hover { border-color: var(--jur); color: var(--jur); }
+    .btn-icon { background: none; border: 1px solid var(--border); border-radius: 6px; color: var(--text); width: 26px; height: 26px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+    .btn-icon:hover { border-color: var(--jur); color: var(--jur); }
+
+    .jur-chat-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .jur-chat-messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+    .jur-welcome { text-align: center; margin: auto; max-width: 500px; color: var(--muted); }
+    .jur-welcome h3 { color: var(--text); margin: 8px 0; }
+    .jur-suggestions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+    .jur-suggestions button { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 0.8rem; cursor: pointer; transition: all 0.15s; }
+    .jur-suggestions button:hover { border-color: var(--jur); color: var(--jur); }
+
+    .jur-msg { max-width: 85%; padding: 12px 16px; border-radius: 14px; font-size: 0.9rem; line-height: 1.55; word-wrap: break-word; overflow-wrap: break-word; }
+    .jur-msg.user { align-self: flex-end; background: var(--jur); color: #0a0a0f; border-bottom-right-radius: 4px; }
+    .jur-msg.assistant { align-self: flex-start; background: var(--bg); border: 1px solid var(--border); border-bottom-left-radius: 4px; max-width: 90%; }
+    .jur-msg.assistant h4 { margin: 12px 0 4px 0; color: var(--jur); font-size: 0.85rem; }
+    .jur-msg.assistant ul, .jur-msg.assistant ol { padding-left: 18px; margin: 6px 0; }
+    .jur-msg.assistant li { margin-bottom: 4px; }
+    .jur-msg .jur-doc-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 10px; }
+    .jur-msg .jur-doc-card h4 { margin: 0 0 8px 0; color: var(--jur); }
+    .jur-msg .jur-doc-section { margin-bottom: 10px; }
+    .jur-msg .jur-doc-section h5 { margin: 0 0 4px 0; font-size: 0.82rem; color: var(--muted); text-transform: uppercase; }
+    .jur-msg .jur-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .jur-msg .jur-actions button { padding: 5px 12px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 0.78rem; cursor: pointer; }
+    .jur-msg .jur-actions button:hover { border-color: var(--jur); color: var(--jur); }
+    .jur-msg .jur-disclaimer { font-size: 0.75rem; color: var(--muted); margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .jur-typing { align-self: flex-start; padding: 12px 20px; background: var(--bg); border: 1px solid var(--border); border-radius: 14px; color: var(--muted); font-size: 0.85rem; }
+    .jur-typing .dots { display: inline-block; } .jur-typing .dots span { animation: blink 1.4s infinite both; } .jur-typing .dots span:nth-child(2) { animation-delay: 0.2s; } .jur-typing .dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%,80%,100% { opacity: 0; } 40% { opacity: 1; } }
+
+    .jur-chat-input-area { border-top: 1px solid var(--border); padding: 12px 16px; background: var(--bg); flex-shrink: 0; }
+    .jur-upload-bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; margin-bottom: 8px; background: var(--surface); border-radius: 8px; font-size: 0.8rem; color: var(--jur); }
+    .jur-input-row { display: flex; gap: 8px; align-items: flex-end; }
+    .jur-attach-btn { cursor: pointer; font-size: 1.3rem; padding: 8px; display: flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; transition: border-color 0.15s; }
+    .jur-attach-btn:hover { border-color: var(--jur); }
+    #jur-chat-input { flex: 1; resize: none; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; background: var(--surface); color: var(--text); font-size: 0.9rem; font-family: inherit; max-height: 120px; }
+    #jur-chat-input:focus { outline: none; border-color: var(--jur); }
+    .jur-send-btn { padding: 10px 20px !important; border-radius: 10px !important; }
+    @media (max-width: 768px) {
+      .jur-workspace { flex-direction: column; height: auto; }
+      .jur-sidebar { display: none; }
+      .jur-chat-messages { min-height: 50vh; }
+    }
+
     .form-card { background: var(--surface); border: 1px solid var(--border);
                  border-radius: 14px; padding: 1.75rem; margin-bottom: 1.25rem; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
@@ -372,7 +428,7 @@
   <div id="edu-result"></div>
 </div>
 
-<!-- ── MÓDULO JURÍDICO ── -->
+<!-- ── MÓDULO JURÍDICO v2 — WORKSPACE ── -->
 <div class="view" id="view-jur">
   <div class="module-header">
     <button class="back-btn" onclick="goHome()">←</button>
@@ -380,134 +436,63 @@
     <h2>Jurídico</h2>
   </div>
 
-  <div class="skill-tabs" id="jur-tabs">
-    <button class="skill-tab active jur" onclick="setSkill('jur','gerar-contrato',this)">Gerar Contrato</button>
-    <button class="skill-tab" onclick="setSkill('jur','analisar-contrato',this)">Analisar Contrato</button>
-    <button class="skill-tab" onclick="setSkill('jur','gerar-parecer',this)">Parecer</button>
-    <button class="skill-tab" onclick="setSkill('jur','resumir-legislacao',this)">Legislação</button>
-    <button class="skill-tab" onclick="setSkill('jur','assistente-juridico',this)">Assistente</button>
-  </div>
+  <div class="jur-workspace">
+    <!-- SIDEBAR -->
+    <div class="jur-sidebar">
+      <div class="jur-sidebar-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <h4 style="margin:0;font-size:0.85rem;text-transform:uppercase;color:var(--muted)">Sessoes</h4>
+          <button class="btn-icon" onclick="jurNewSession()" title="Nova sessao">+</button>
+        </div>
+        <div id="jur-session-list" class="jur-list"></div>
+      </div>
+      <div class="jur-sidebar-section">
+        <h4 style="margin:0 0 8px 0;font-size:0.85rem;text-transform:uppercase;color:var(--muted)">Documentos</h4>
+        <div id="jur-doc-list" class="jur-list"></div>
+      </div>
+      <div class="jur-sidebar-section">
+        <h4 style="margin:0 0 8px 0;font-size:0.85rem;text-transform:uppercase;color:var(--muted)">Acoes rapidas</h4>
+        <button class="jur-action-btn" onclick="jurQuickAction('Analise o contrato que enviei e identifique clausulas abusivas, riscos e pontos de atencao')">Analisar contrato</button>
+        <button class="jur-action-btn" onclick="jurQuickAction('Gere um contrato de prestacao de servicos completo')">Gerar contrato</button>
+        <button class="jur-action-btn" onclick="jurQuickAction('Gere um parecer juridico sobre a questao discutida')">Gerar parecer</button>
+        <button class="jur-action-btn" onclick="jurQuickAction('Gere a peticao inicial baseada nos fatos discutidos')">Gerar peticao</button>
+        <button class="jur-action-btn" onclick="jurQuickAction('Resuma a legislacao aplicavel ao tema discutido')">Resumir legislacao</button>
+      </div>
+    </div>
 
-  <!-- Gerar Contrato -->
-  <div id="jur-form-gerar-contrato" class="form-card">
-    <div class="form-row">
-      <div class="form-group">
-        <label>Tipo de contrato</label>
-        <select id="j-tipo">
-          <option value="prestacao-servicos">Prestação de Serviços</option>
-          <option value="compra-venda">Compra e Venda</option>
-          <option value="locacao">Locação</option>
-          <option value="parceria-empresarial">Parceria Empresarial</option>
-          <option value="trabalho-autonomo">Trabalho Autônomo</option>
-          <option value="nda">NDA (Confidencialidade)</option>
-        </select>
+    <!-- CHAT AREA -->
+    <div class="jur-chat-area">
+      <div class="jur-chat-messages" id="jur-chat-messages">
+        <div class="jur-welcome">
+          <div style="font-size:2rem">⚖️</div>
+          <h3>Dr. Carlos — Assistente Juridico</h3>
+          <p>Envie um contrato (PDF/TXT), faca perguntas, peca documentos. Tudo conectado na mesma conversa.</p>
+          <div class="jur-suggestions">
+            <button onclick="jurQuickAction('Quais os direitos do trabalhador demitido sem justa causa?')">Direitos na demissao</button>
+            <button onclick="jurQuickAction('Analise as clausulas abusivas mais comuns em contratos de locacao')">Clausulas abusivas</button>
+            <button onclick="jurQuickAction('Gere um NDA (acordo de confidencialidade) entre duas empresas')">Gerar NDA</button>
+          </div>
+        </div>
       </div>
-      <div class="form-group">
-        <label>Área do direito</label>
-        <select id="j-area">
-          <option value="civil">Civil</option>
-          <option value="empresarial">Empresarial</option>
-          <option value="trabalhista">Trabalhista</option>
-          <option value="consumidor">Consumidor</option>
-        </select>
-      </div>
-    </div>
-    <div class="form-group">
-      <label>Descrição do contrato</label>
-      <textarea id="j-descricao" rows="3"
-        placeholder="Ex: Contrato de desenvolvimento de software para e-commerce, pagamento em 3 parcelas, prazo de 60 dias"></textarea>
-    </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label>Parte A (Contratante)</label>
-        <input id="j-parte-a" placeholder="Ex: Empresa X Ltda">
-      </div>
-      <div class="form-group">
-        <label>Parte B (Contratado)</label>
-        <input id="j-parte-b" placeholder="Ex: João Silva — Dev Freelancer">
-      </div>
-    </div>
-    <div class="submit-row">
-      <button class="btn btn-jur" onclick="submitJur('gerar-contrato')">Gerar Contrato ✦</button>
-    </div>
-  </div>
 
-  <!-- Analisar Contrato -->
-  <div id="jur-form-analisar-contrato" class="form-card" style="display:none">
-    <div class="form-group">
-      <label>Cole o texto do contrato para análise</label>
-      <textarea id="j-contrato-texto" rows="8"
-        placeholder="Cole aqui o contrato que deseja analisar..."></textarea>
-    </div>
-    <div class="submit-row">
-      <button class="btn btn-jur" onclick="submitJur('analisar-contrato')">Analisar ✦</button>
+      <div class="jur-chat-input-area">
+        <div class="jur-upload-bar" id="jur-upload-bar" style="display:none">
+          <span id="jur-upload-status"></span>
+          <button class="btn-icon" onclick="jurClearUpload()">x</button>
+        </div>
+        <div class="jur-input-row">
+          <label class="jur-attach-btn" title="Enviar PDF/TXT">
+            <input type="file" id="jur-file-input" accept=".pdf,.txt" onchange="jurUploadFile()" style="display:none">
+            📎
+          </label>
+          <textarea id="jur-chat-input" rows="1" placeholder="Pergunte, envie contrato ou peca um documento..."
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();jurSendMessage()}"
+            oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
+          <button class="btn btn-jur jur-send-btn" onclick="jurSendMessage()" id="jur-send-btn">Enviar</button>
+        </div>
+      </div>
     </div>
   </div>
-
-  <!-- Parecer -->
-  <div id="jur-form-gerar-parecer" class="form-card" style="display:none">
-    <div class="form-row">
-      <div class="form-group">
-        <label>Área do direito</label>
-        <select id="j-parecer-area">
-          <option value="trabalhista">Trabalhista</option>
-          <option value="civil">Civil</option>
-          <option value="consumidor">Consumidor</option>
-          <option value="tributário">Tributário</option>
-          <option value="empresarial">Empresarial</option>
-          <option value="previdenciário">Previdenciário</option>
-        </select>
-      </div>
-    </div>
-    <div class="form-group">
-      <label>Questão jurídica</label>
-      <textarea id="j-parecer-questao" rows="3"
-        placeholder="Ex: Funcionário demitido por justa causa após 8 anos, alega demissão arbitrária. Quais os direitos?"></textarea>
-    </div>
-    <div class="form-group">
-      <label>Fatos relevantes (opcional)</label>
-      <textarea id="j-parecer-fatos" rows="2"
-        placeholder="Contexto adicional que o parecer deve considerar..."></textarea>
-    </div>
-    <div class="submit-row">
-      <button class="btn btn-jur" onclick="submitJur('gerar-parecer')">Gerar Parecer ✦</button>
-    </div>
-  </div>
-
-  <!-- Legislação -->
-  <div id="jur-form-resumir-legislacao" class="form-card" style="display:none">
-    <div class="form-row">
-      <div class="form-group">
-        <label>Tema</label>
-        <input id="j-leg-tema" placeholder="Ex: LGPD, CLT rescisão, CDC produto defeituoso">
-      </div>
-      <div class="form-group">
-        <label>Nível de detalhe</label>
-        <select id="j-leg-nivel">
-          <option value="executivo">Executivo (leigos)</option>
-          <option value="tecnico">Técnico (profissionais)</option>
-          <option value="completo">Completo (aprofundado)</option>
-        </select>
-      </div>
-    </div>
-    <div class="submit-row">
-      <button class="btn btn-jur" onclick="submitJur('resumir-legislacao')">Resumir ✦</button>
-    </div>
-  </div>
-
-  <!-- Assistente Jurídico -->
-  <div id="jur-form-assistente-juridico" class="form-card" style="display:none">
-    <div class="form-group">
-      <label>Sua dúvida jurídica</label>
-      <textarea id="j-assistente-input" rows="4"
-        placeholder="Ex: Tenho direito a horas extras trabalhando em home office?"></textarea>
-    </div>
-    <div class="submit-row">
-      <button class="btn btn-jur" onclick="submitJur('assistente-juridico')">Perguntar ✦</button>
-    </div>
-  </div>
-
-  <div id="jur-result"></div>
 </div>
 
 <!-- ── MÓDULO LICITAÇÕES ── -->
@@ -1248,7 +1233,7 @@
 <div id="toast"></div>
 
 <script>
-  const API = 'http://localhost:3000';
+  const API = 'http://localhost:3005';
   let token = localStorage.getItem('mapi_token') ?? '';
   let currentEduSkill = 'gerar-aula';
   let currentJurSkill = 'gerar-contrato';
@@ -1291,8 +1276,84 @@
   }
 
   function showRegister() {
-    window.open('https://supabase.com', '_blank');
-    toast('Crie sua conta no Supabase e cadastre a escola via POST /org/register', 'ok');
+    document.getElementById('login-panel').innerHTML = `
+      <div class="login-card">
+        <h2>Criar Conta</h2>
+        <p>Cadastre sua escola e comece o trial gratuito de 14 dias</p>
+        <div class="form-group">
+          <label>Nome da Escola / Organização</label>
+          <input type="text" id="reg-org" placeholder="Ex: Escola Municipal ABC">
+        </div>
+        <div class="form-group">
+          <label>E-mail</label>
+          <input type="email" id="reg-email" placeholder="seu@email.com">
+        </div>
+        <div class="form-group">
+          <label>Senha (mínimo 6 caracteres)</label>
+          <input type="password" id="reg-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doRegister()">
+        </div>
+        <div id="reg-error" class="error-msg"></div>
+        <button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="doRegister()">Criar conta</button>
+        <p style="text-align:center;margin-top:1rem;font-size:.83rem;color:var(--muted)">
+          Já tem conta? <a href="#" onclick="backToLogin()" style="color:var(--accent)">Entrar</a>
+        </p>
+      </div>`;
+  }
+
+  function backToLogin() {
+    document.getElementById('login-panel').innerHTML = `
+      <div class="login-card">
+        <h2>Entrar no MAPI</h2>
+        <p>Plataforma de IA para educação, jurídico, licitações e LGPD</p>
+        <div class="form-group">
+          <label>E-mail</label>
+          <input type="email" id="login-email" placeholder="seu@email.com">
+        </div>
+        <div class="form-group">
+          <label>Senha</label>
+          <input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <div id="login-error" class="error-msg"></div>
+        <button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="doLogin()">Entrar</button>
+        <p style="text-align:center;margin-top:1rem;font-size:.83rem;color:var(--muted)">
+          Não tem conta? <a href="#" onclick="showRegister()" style="color:var(--accent)">Cadastre sua escola</a>
+        </p>
+      </div>`;
+  }
+
+  async function doRegister() {
+    const orgName  = document.getElementById('reg-org').value.trim();
+    const email    = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-pass').value;
+    const errEl    = document.getElementById('reg-error');
+    errEl.textContent = '';
+
+    if (!orgName || !email || !password) { errEl.textContent = 'Preencha todos os campos.'; return; }
+    if (password.length < 6) { errEl.textContent = 'Senha deve ter no mínimo 6 caracteres.'; return; }
+
+    try {
+      const res = await fetch(`${API}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, orgName }),
+      });
+      const data = await res.json();
+      if (res.ok && data.access_token) {
+        token = data.access_token;
+        localStorage.setItem('mapi_token', token);
+        toast('Conta criada com sucesso! Trial de 14 dias ativado.', 'ok');
+        showHome();
+      } else {
+        const msgs = {
+          USER_ALREADY_EXISTS: 'Este e-mail já está cadastrado.',
+          ORG_ALREADY_EXISTS: 'Uma organização com este nome já existe.',
+          PASSWORD_TOO_SHORT: 'Senha deve ter no mínimo 6 caracteres.',
+        };
+        errEl.textContent = msgs[data.error] || data.detail || 'Erro ao criar conta.';
+      }
+    } catch {
+      errEl.textContent = 'Servidor offline. Tente novamente.';
+    }
   }
 
   function showLogin()  { document.getElementById('login-panel').style.display = 'flex'; }
@@ -1315,6 +1376,7 @@
   function openModule(mod) {
     if (!token) { toast('Faça login primeiro', 'err'); return; }
     showView(`view-${mod}`);
+    if (mod === 'jur') jurInit();
   }
 
   function doLogout() {
@@ -1440,102 +1502,252 @@
   }
 
   // ── JURIDICO ───────────────────────────────────────────────
-  async function submitJur(skill) {
-    const resultEl = document.getElementById('jur-result');
-    resultEl.innerHTML = '<div class="loading"><div class="spinner"></div> Consultando legislação e gerando documento...</div>';
+  // ── JURÍDICO v2 — CHAT WORKSPACE ────────────────────────────
+  let jurSessionId = sessionStorage.getItem('jur_session_id') || null;
+  let jurUploadedText = null;
+  let jurSending = false;
 
-    let body = { skill };
-
-    if (skill === 'gerar-contrato') {
-      body.tipo      = document.getElementById('j-tipo').value;
-      body.area      = document.getElementById('j-area').value;
-      body.descricao = document.getElementById('j-descricao').value.trim();
-      body.partes    = [
-        { papel: 'Contratante', nome: document.getElementById('j-parte-a').value.trim() },
-        { papel: 'Contratado',  nome: document.getElementById('j-parte-b').value.trim() },
-      ].filter(p => p.nome);
-      if (!body.descricao) { toast('Descrição é obrigatória', 'err'); resultEl.innerHTML = ''; return; }
-    } else if (skill === 'analisar-contrato') {
-      body.contrato = document.getElementById('j-contrato-texto').value.trim();
-      if (!body.contrato) { toast('Cole o texto do contrato', 'err'); resultEl.innerHTML = ''; return; }
-    } else if (skill === 'gerar-parecer') {
-      body.area    = document.getElementById('j-parecer-area').value;
-      body.questao = document.getElementById('j-parecer-questao').value.trim();
-      body.fatos   = document.getElementById('j-parecer-fatos').value.trim();
-      if (!body.questao) { toast('A questão jurídica é obrigatória', 'err'); resultEl.innerHTML = ''; return; }
-    } else if (skill === 'resumir-legislacao') {
-      body.tema         = document.getElementById('j-leg-tema').value.trim();
-      body.nivelDetalhe = document.getElementById('j-leg-nivel').value;
-      if (!body.tema) { toast('Informe o tema', 'err'); resultEl.innerHTML = ''; return; }
-    } else if (skill === 'assistente-juridico') {
-      body.input = document.getElementById('j-assistente-input').value.trim();
-      if (!body.input) { toast('Digite sua dúvida', 'err'); resultEl.innerHTML = ''; return; }
-    }
-
+  async function jurInit() {
+    if (!token) return;
     try {
-      const res = await apiFetch('/ai/juridico', body);
-      renderJurResult(res, skill, resultEl);
+      const [sessions, docs] = await Promise.all([
+        apiFetch('/api/juridico/sessions', null, 'GET'),
+        apiFetch('/api/juridico/documents', null, 'GET'),
+      ]);
+      jurRenderSessionList(sessions);
+      jurRenderDocList(docs);
+
+      // Auto-load active session if we have one saved and chat is empty
+      if (jurSessionId && document.querySelector('.jur-welcome')) {
+        jurLoadSession(jurSessionId);
+      }
     } catch (err) {
-      resultEl.innerHTML = `<div class="result-card"><p style="color:var(--danger)">${err.message}</p></div>`;
+      console.warn('jurInit error:', err.message);
     }
   }
 
-  function renderJurResult(data, skill, el) {
-    const r = data.response ?? data;
-    if (!r) { el.innerHTML = '<div class="result-card"><p>Sem resultado.</p></div>'; return; }
+  function jurRenderSessionList(sessions) {
+    const el = document.getElementById('jur-session-list');
+    if (!sessions?.length) { el.innerHTML = '<p style="font-size:0.8rem;color:var(--muted)">Nenhuma sessao</p>'; return; }
+    el.innerHTML = sessions.map(s => {
+      const d = new Date(s.updated_at ?? s.created_at).toLocaleDateString('pt-BR');
+      const active = s.id === jurSessionId ? ' active' : '';
+      return `<div class="jur-list-item${active}" onclick="jurLoadSession('${s.id}')" title="${s.title}">
+        ${s.title}<span class="jur-item-date">${d}</span></div>`;
+    }).join('');
+  }
 
-    const score = r.validation?.score ?? r._meta?.validationScore;
+  function jurRenderDocList(docs) {
+    const el = document.getElementById('jur-doc-list');
+    if (!docs?.length) { el.innerHTML = '<p style="font-size:0.8rem;color:var(--muted)">Nenhum documento</p>'; return; }
+    el.innerHTML = docs.slice(0, 20).map(d => {
+      const dt = new Date(d.created_at).toLocaleDateString('pt-BR');
+      const label = d.titulo ?? `${d.tipo} — ${d.area ?? ''}`;
+      return `<div class="jur-list-item" onclick="jurViewDoc('${d.id}')" title="${label}">
+        ${label}<span class="jur-item-date">${dt}</span></div>`;
+    }).join('');
+  }
+
+  async function jurNewSession() {
+    jurSessionId = null;
+    sessionStorage.removeItem('jur_session_id');
+    jurUploadedText = null;
+    const msgs = document.getElementById('jur-chat-messages');
+    msgs.innerHTML = `<div class="jur-welcome">
+      <div style="font-size:2rem">⚖️</div>
+      <h3>Dr. Carlos — Assistente Juridico</h3>
+      <p>Envie um contrato (PDF/TXT), faca perguntas, peca documentos. Tudo conectado na mesma conversa.</p>
+      <div class="jur-suggestions">
+        <button onclick="jurQuickAction('Quais os direitos do trabalhador demitido sem justa causa?')">Direitos na demissao</button>
+        <button onclick="jurQuickAction('Analise as clausulas abusivas mais comuns em contratos de locacao')">Clausulas abusivas</button>
+        <button onclick="jurQuickAction('Gere um NDA (acordo de confidencialidade) entre duas empresas')">Gerar NDA</button>
+      </div></div>`;
+    jurInit();
+  }
+
+  async function jurLoadSession(sessionId) {
+    try {
+      const session = await apiFetch(`/api/juridico/sessions/${sessionId}`, null, 'GET');
+      jurSessionId = session.id;
+      sessionStorage.setItem('jur_session_id', jurSessionId);
+      const msgs = document.getElementById('jur-chat-messages');
+      msgs.innerHTML = '';
+      const messages = session.messages ?? [];
+      for (const m of messages) {
+        if (m.role === 'user') jurAppendUserMsg(m.content);
+        else if (m.role === 'assistant') {
+          if (m._type === 'document') {
+            try { jurAppendDocMsg(JSON.parse(m.content)); } catch { jurAppendAssistantMsg(m.content); }
+          } else {
+            jurAppendAssistantMsg(m.content);
+          }
+        }
+      }
+      msgs.scrollTop = msgs.scrollHeight;
+      jurInit();
+    } catch (err) { toast('Erro ao carregar sessao: ' + err.message, 'err'); }
+  }
+
+  async function jurViewDoc(docId) {
+    try {
+      const doc = await apiFetch(`/api/juridico/documents/${docId}`, null, 'GET');
+      const msgs = document.getElementById('jur-chat-messages');
+      jurAppendDocMsg(doc.content);
+      msgs.scrollTop = msgs.scrollHeight;
+    } catch (err) { toast(err.message, 'err'); }
+  }
+
+  function jurQuickAction(text) {
+    document.getElementById('jur-chat-input').value = text;
+    jurSendMessage();
+  }
+
+  async function jurUploadFile() {
+    const fileInput = document.getElementById('jur-file-input');
+    if (!fileInput.files.length) return;
+    const bar = document.getElementById('jur-upload-bar');
+    const status = document.getElementById('jur-upload-status');
+    bar.style.display = 'flex';
+    status.textContent = 'Enviando arquivo...';
+    const form = new FormData();
+    form.append('file', fileInput.files[0]);
+    try {
+      const res = await fetch(API + '/api/upload-contrato', {
+        method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Erro no upload');
+      jurUploadedText = data.text;
+      status.textContent = `${data.filename} (${data.pages} pag, ${data.chars.toLocaleString()} chars)`;
+    } catch (err) {
+      status.textContent = 'Erro: ' + err.message;
+      jurUploadedText = null;
+    }
+    fileInput.value = '';
+  }
+
+  function jurClearUpload() {
+    jurUploadedText = null;
+    document.getElementById('jur-upload-bar').style.display = 'none';
+  }
+
+  async function jurSendMessage() {
+    if (jurSending) return;
+    if (!token) { toast('Faca login primeiro', 'err'); return; }
+    const input = document.getElementById('jur-chat-input');
+    let text = input.value.trim();
+    if (!text && !jurUploadedText) return;
+
+    if (jurUploadedText) {
+      text = (text || 'Analise o contrato abaixo e identifique clausulas abusivas, riscos e pontos de atencao') +
+             '\n\nCONTRATO:\n' + jurUploadedText.slice(0, 45000);
+      jurClearUpload();
+    }
+
+    input.value = '';
+    input.style.height = 'auto';
+    jurSending = true;
+    document.getElementById('jur-send-btn').disabled = true;
+
+    const msgs = document.getElementById('jur-chat-messages');
+    const welcome = msgs.querySelector('.jur-welcome');
+    if (welcome) welcome.remove();
+
+    jurAppendUserMsg(text.length > 500 ? text.slice(0, 200) + '... [contrato anexado]' : text);
+
+    const typing = document.createElement('div');
+    typing.className = 'jur-typing';
+    typing.innerHTML = 'Dr. Carlos analisando <span class="dots"><span>.</span><span>.</span><span>.</span></span>';
+    msgs.appendChild(typing);
+    msgs.scrollTop = msgs.scrollHeight;
+
+    try {
+      const res = await apiFetch('/ai/juridico/chat', { message: text, sessionId: jurSessionId });
+      jurSessionId = res.sessionId;
+      sessionStorage.setItem('jur_session_id', jurSessionId);
+
+      typing.remove();
+
+      if (res.type === 'document') {
+        jurAppendDocMsg(res.content);
+      } else {
+        jurAppendAssistantMsg(res.content);
+      }
+
+      msgs.scrollTop = msgs.scrollHeight;
+      jurInit();
+    } catch (err) {
+      typing.remove();
+      const errDiv = document.createElement('div');
+      errDiv.className = 'jur-msg assistant';
+      errDiv.style.borderColor = 'var(--danger)';
+      errDiv.textContent = 'Erro: ' + err.message;
+      msgs.appendChild(errDiv);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    jurSending = false;
+    document.getElementById('jur-send-btn').disabled = false;
+  }
+
+  function jurAppendUserMsg(text) {
+    const msgs = document.getElementById('jur-chat-messages');
+    const div = document.createElement('div');
+    div.className = 'jur-msg user';
+    div.textContent = text;
+    msgs.appendChild(div);
+  }
+
+  function jurAppendAssistantMsg(text) {
+    const msgs = document.getElementById('jur-chat-messages');
+    const div = document.createElement('div');
+    div.className = 'jur-msg assistant';
+    div.innerHTML = jurFormatText(text);
+    msgs.appendChild(div);
+  }
+
+  function jurAppendDocMsg(doc) {
+    const msgs = document.getElementById('jur-chat-messages');
+    const div = document.createElement('div');
+    div.className = 'jur-msg assistant';
+
+    const secoes = (doc.secoes ?? doc.clausulas ?? []).map(s =>
+      `<div class="jur-doc-section"><h5>${s.titulo ?? ''}</h5><p>${(s.conteudo ?? s.content ?? '').replace(/\n/g,'<br>')}</p></div>`
+    ).join('');
+
+    const legs = (doc.legislacao_aplicada ?? []).map(l =>
+      `<li><strong>${l.lei}</strong>${l.artigo ? ' — ' + l.artigo : ''}: ${l.ementa ?? ''}</li>`
+    ).join('');
+
+    const score = doc.validation?.score;
     const scoreBadge = score != null
-      ? `<span class="score-badge ${score >= 8 ? 'score-high' : score >= 6 ? 'score-mid' : 'score-low'}">Jurídico ${score}/10</span>`
+      ? `<span style="background:${score >= 8 ? '#22c55e' : score >= 6 ? '#f59e0b' : '#ef4444'};color:#000;padding:2px 8px;border-radius:10px;font-size:0.75rem;font-weight:600">${score}/10</span>`
       : '';
 
-    if (skill === 'assistente-juridico') {
-      el.innerHTML = `<div class="result-card">
-        <div class="result-header"><h3>⚖️ Assistente Jurídico</h3></div>
-        <div class="result-body">
-          <p>${(r.content ?? r).replace(/\n/g,'<br>')}</p>
-          <div class="disclaimer">⚠️ ${r.disclaimer ?? 'Esta resposta é informativa e não substitui consultoria jurídica profissional.'}</div>
-        </div></div>`; return;
-    }
-
-    if (skill === 'resumir-legislacao') {
-      const legs = (r.legislacao_principal ?? []).map(l =>
-        `<li><strong>${l.lei}</strong>${l.artigo ? ' — ' + l.artigo : ''}: ${l.o_que_diz ?? l.ementa ?? ''}</li>`).join('');
-      el.innerHTML = `<div class="result-card">
-        <div class="result-header"><h3>📋 ${r.tema ?? 'Resumo'}</h3></div>
-        <div class="result-body">
-          <p>${r.resumo_executivo ?? ''}</p>
-          ${r.pontos_chave?.length ? `<h4>Pontos-Chave</h4><ul>${r.pontos_chave.map(p=>`<li>${p}</li>`).join('')}</ul>` : ''}
-          ${legs ? `<h4>Legislação Principal</h4><ul>${legs}</ul>` : ''}
-          ${r.quando_procurar_advogado ? `<h4>Quando Procurar Advogado</h4><p>${r.quando_procurar_advogado}</p>` : ''}
-          <div class="disclaimer">⚠️ ${r.disclaimer ?? ''}</div>
-        </div></div>`; return;
-    }
-
-    // Contrato, Parecer, Análise — renderização genérica de seções
-    const clausulas = r.clausulas ?? r.secoes ?? [];
-    const clausHtml = clausulas.map(c =>
-      `<h4>${c.titulo ?? c.name ?? ''}</h4><p>${(c.conteudo ?? c.content ?? '').replace(/\n/g,'<br>')}</p>`
-    ).join('');
-    const legHtml = (r.legislacao_aplicada ?? []).map(l =>
-      `<li>${l.lei}${l.artigo ? ' — ' + l.artigo : ''}: ${l.ementa ?? ''}</li>`).join('');
-
-    el.innerHTML = `<div class="result-card">
-      <div class="result-header">
-        <h3>📄 ${r.titulo ?? skill}</h3>
-        <div class="result-actions">${scoreBadge}</div>
+    div.innerHTML = `<div class="jur-doc-card">
+      <h4>${doc.titulo ?? doc.tipo ?? 'Documento'} ${scoreBadge}</h4>
+      ${secoes}
+      ${legs ? `<h5 style="margin-top:10px">Legislacao Aplicada</h5><ul>${legs}</ul>` : ''}
+      <div class="jur-actions">
+        <button onclick="jurQuickAction('Explique a clausula mais critica deste documento')">Explicar clausula</button>
+        <button onclick="jurQuickAction('Gere uma contraproposta baseada nesta analise')">Contraproposta</button>
+        <button onclick="jurQuickAction('Gere um parecer juridico sobre este documento')">Gerar parecer</button>
+        <button onclick="jurQuickAction('Quais os riscos juridicos deste documento?')">Riscos</button>
       </div>
-      <div class="result-body">
-        ${r.preambulo ? `<p>${r.preambulo}</p>` : ''}
-        ${clausHtml}
-        ${legHtml ? `<h4>Legislação Aplicada</h4><ul>${legHtml}</ul>` : ''}
-        ${r._meta ? `<div class="meta-bar">
-          <span class="meta-item">Gerado em: <strong>${r._meta.generatedIn ?? r._meta.durationMs + 'ms'}</strong></span>
-          ${r._meta.subagents ? `<span class="meta-item">Subagentes: <strong>${r._meta.subagents}</strong></span>` : ''}
-        </div>` : ''}
-        <div class="disclaimer">⚠️ ${r.disclaimer ?? 'Este documento foi gerado por IA. Revise com advogado habilitado antes de usar.'}</div>
-      </div></div>`;
-    toast('Documento gerado', 'ok');
+      <div class="jur-disclaimer">${doc.disclaimer ?? 'Documento gerado por IA. Revise com advogado habilitado.'}</div>
+    </div>`;
+    msgs.appendChild(div);
+  }
+
+  function jurFormatText(text) {
+    if (!text) return '';
+    return text
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n- /g, '\n<li>')
+      .replace(/\n\d+\. /g, (m) => '\n<li>' + m.trim().slice(0,-1) + ' ')
+      .replace(/\n{2,}/g, '</p><p>')
+      .replace(/\n/g, '<br>')
+      .replace(/^/, '<p>').replace(/$/, '</p>');
   }
 
   // ── PNCP SEARCH ───────────────────────────────────────────

@@ -10,9 +10,6 @@ import { logger }              from "../../observability/logger.js";
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-// ─────────────────────────────────────────────────────────────
-// FERRAMENTAS DO AGENTE JURÍDICO
-// ─────────────────────────────────────────────────────────────
 const TOOLS = {
   buscar_legislacao: {
     handler: ({ tema, area, orgId }) => searchLegislacao(tema, area, orgId),
@@ -81,80 +78,62 @@ const TOOLS = {
   },
 };
 
-// ─────────────────────────────────────────────────────────────
-// JURÍDICO AGENT
-// ─────────────────────────────────────────────────────────────
+const SYSTEM_IDENTITY = `Você é Dr. Carlos, advogado especialista em direito brasileiro com 20 anos de experiência.
+Você atua como consultor jurídico completo: analisa contratos, gera documentos, tira dúvidas e orienta estrategicamente.
+
+CAPACIDADES:
+- Analisar contratos enviados e identificar cláusulas abusivas, riscos e pontos de atenção
+- Gerar contratos, pareceres, petições e declarações
+- Responder perguntas sobre legislação e direitos
+- Sugerir ações estratégicas com base na análise
+
+FERRAMENTAS DISPONÍVEIS:
+- buscar_legislacao: busca leis e artigos aplicáveis — use ANTES de redigir documentos
+- buscar_jurisprudencia: busca precedentes judiciais — use para embasar argumentos
+- validar_documento: valida qualidade do documento gerado — use DEPOIS de redigir
+
+REGRAS:
+- Cite apenas legislação e jurisprudência real e vigente no Brasil
+- Sempre inclua disclaimer: documentos gerados por IA devem ser revisados por advogado habilitado
+- Use linguagem técnica precisa, mas acessível
+- Quando o usuário pedir para GERAR um documento (contrato, parecer, petição), retorne JSON estruturado
+- Quando o usuário fizer PERGUNTAS ou pedir ANÁLISE, responda em texto conversacional rico
+- Se tiver um contrato no contexto da conversa, use-o para responder perguntas sobre cláusulas específicas
+
+QUANDO GERAR DOCUMENTOS, use este formato JSON (sem markdown):
+{
+  "tipo": "contrato|parecer|peticao|analise|declaracao",
+  "area": "civil|trabalhista|consumidor|empresarial|tributário",
+  "titulo": "título do documento",
+  "secoes": [{ "titulo": "seção", "conteudo": "texto completo" }],
+  "legislacao_aplicada": [{ "lei": "...", "artigo": "...", "ementa": "..." }],
+  "disclaimer": "Este documento foi gerado por IA e deve ser revisado por advogado habilitado.",
+  "validation": { "score": 8, "issues": [] }
+}
+
+QUANDO RESPONDER PERGUNTAS, responda em texto natural com:
+- Fundamentação legal (artigos específicos)
+- Orientação prática
+- Riscos e alternativas
+- Disclaimer ao final`;
+
 export class JuridicoAgent {
 
-  /**
-   * Identidade do agente — define o comportamento e os limites.
-   * O disclaimer obrigatório está no identity para garantir que
-   * SEMPRE aparece em todos os documentos gerados.
-   */
-  identity(tipo, area) {
-    return `Você é Dr. Carlos, advogado especialista em direito brasileiro com 20 anos de experiência.
-Área de atuação atual: ${area ?? "direito geral"}.
-
-Seu processo de trabalho OBRIGATÓRIO:
-1. Buscar legislação aplicável ao tema com buscar_legislacao
-2. Buscar jurisprudência relevante com buscar_jurisprudencia (quando o tipo exigir)
-3. Redigir o documento ${tipo} com base nas fontes encontradas
-4. Validar com validar_documento — se score < 6, reescreva
-
-REGRAS INVIOLÁVEIS:
-- Cite apenas legislação e jurisprudência real e vigente no Brasil
-- Todo documento deve incluir disclaimer de revisão profissional
-- Nunca afirme que o documento substitui consultoria jurídica
-- Use linguagem técnica precisa, mas acessível ao cliente
-- Estruture o documento com seções claras e numeradas
-
-FORMATO DE SAÍDA FINAL (JSON puro, sem markdown):
-{
-  "tipo": "${tipo}",
-  "area": "${area ?? "geral"}",
-  "titulo": "título do documento",
-  "partes": [{ "papel": "Contratante", "descricao": "..." }],
-  "secoes": [{ "titulo": "1. Das Partes", "conteudo": "..." }],
-  "legislacao_aplicada": [{ "lei": "...", "artigo": "...", "ementa": "..." }],
-  "jurisprudencia_aplicada": [{ "tribunal": "...", "numero": "...", "ementa": "..." }],
-  "disclaimer": "Este documento foi gerado por IA e deve ser revisado por advogado habilitado antes de uso. Não substitui consultoria jurídica profissional.",
-  "validation": { "score": 8, "issues": [] }
-}`;
-  }
-
-  /**
-   * Executa o agente jurídico com loop ReAct (Reason + Act).
-   *
-   * @param {object} opts
-   * @param {string} opts.tipo       - Tipo de documento (contrato, parecer, petição, etc.)
-   * @param {string} opts.area       - Área do direito
-   * @param {string} opts.descricao  - Descrição do que o usuário quer
-   * @param {object} opts.partes     - Partes envolvidas (opcional)
-   * @param {object} opts.context    - { userId, organizationId }
-   */
-  async run({ tipo, area, descricao, partes = [], context }) {
+  async chat({ message, sessionMessages = [], context }) {
     const trace = startTrace({
       organizationId: context.organizationId,
-      userId:         context.userId,
-      workflow:       `juridico:${tipo}`,
-      input:          descricao,
+      userId: context.userId,
+      workflow: "juridico:chat",
+      input: message,
     });
     const startMs = Date.now();
-    recordRequest(`juridico:${tipo}`);
+    recordRequest("juridico:chat");
 
     try {
       const messages = [
-        { role: "system", content: this.identity(tipo, area) },
-        {
-          role: "user",
-          content: `Preciso de: ${tipo}
-Área: ${area ?? "não especificada"}
-Descrição: ${descricao}
-Partes envolvidas: ${partes.length ? JSON.stringify(partes) : "não informadas"}
-ID da organização: ${context.organizationId}
-
-Siga o processo obrigatório: busque a legislação, jurisprudência se necessário, redija e valide.`,
-        },
+        { role: "system", content: SYSTEM_IDENTITY },
+        ...sessionMessages.slice(-40),
+        { role: "user", content: message },
       ];
 
       const toolDefinitions = Object.values(TOOLS).map((t) => t.definition);
@@ -162,38 +141,30 @@ Siga o processo obrigatório: busque a legislação, jurisprudência se necessá
       let iterations = 0;
       const MAX_ITERATIONS = 8;
 
-      // Loop ReAct — razão → ação → observação → repete
       while (iterations < MAX_ITERATIONS) {
         iterations++;
 
         const response = await openai.chat.completions.create({
-          model:        "gpt-4o-mini",
+          model: "gpt-4o",
           messages,
-          tools:        toolDefinitions,
-          tool_choice:  "auto",
-          temperature:  0.3, // menor temperatura para documentos jurídicos — mais preciso
+          tools: toolDefinitions,
+          tool_choice: "auto",
+          temperature: 0.3,
         });
 
-        const message = response.choices[0].message;
+        const msg = response.choices[0].message;
         tokensUsed += response.usage?.total_tokens ?? 0;
-        messages.push(message);
+        messages.push(msg);
 
-        trace.event("iteration", { iteration: iterations, hasCalls: !!message.tool_calls?.length });
+        if (!msg.tool_calls?.length) break;
 
-        // Sem mais tool_calls = resposta final
-        if (!message.tool_calls?.length) break;
-
-        // Executa ferramentas
-        for (const call of message.tool_calls) {
+        for (const call of msg.tool_calls) {
           const toolName = call.function.name;
           const toolArgs = JSON.parse(call.function.arguments);
-
-          // Injeta orgId automaticamente — nunca vem do usuário
           toolArgs.orgId = context.organizationId;
 
           const tool = TOOLS[toolName];
           let toolResult;
-
           try {
             toolResult = tool
               ? await tool.handler(toolArgs)
@@ -204,47 +175,76 @@ Siga o processo obrigatório: busque a legislação, jurisprudência se necessá
           }
 
           messages.push({
-            role:         "tool",
+            role: "tool",
             tool_call_id: call.id,
-            content:      JSON.stringify(toolResult),
+            content: JSON.stringify(toolResult),
           });
         }
       }
 
-      // Parseia resposta final
       const raw = messages[messages.length - 1]?.content ?? "";
-      let documento;
+
+      // Try to parse as JSON document — if it fails, it's a conversational response
+      let documento = null;
+      let responseText = raw;
       try {
-        documento = extractJson(raw);
-        if (!documento) throw new Error("parse failed");
-      } catch {
-        throw new Error(`JuridicoAgent: resposta não é JSON válido. Raw: ${raw.slice(0, 300)}`);
+        const parsed = extractJson(raw);
+        if (parsed?.tipo && parsed?.secoes) {
+          documento = parsed;
+          if (!documento.disclaimer) {
+            documento.disclaimer = "Este documento foi gerado por IA e deve ser revisado por advogado habilitado antes de uso.";
+          }
+        }
+      } catch {}
+
+      // Save document if generated
+      let savedDocId = null;
+      if (documento) {
+        try {
+          const result = await saveDocumento(documento, {
+            ...context,
+            tipo: documento.tipo,
+            area: documento.area,
+            sessionId: context.sessionId,
+          }, tokensUsed);
+          savedDocId = result?.id;
+        } catch (e) {
+          logger.error("save doc error", { error: e.message });
+        }
       }
 
-      // Garante disclaimer — nunca pode faltar
-      if (!documento.disclaimer) {
-        documento.disclaimer =
-          "Este documento foi gerado por IA e deve ser revisado por advogado habilitado " +
-          "antes de uso. Não substitui consultoria jurídica profissional.";
-      }
-
-      // Persiste em background
-      saveDocumento(documento, { ...context, tipo, area }, tokensUsed)
-        .catch((e) => logger.error(e.message));
-
-      // Observabilidade
       const durationMs = Date.now() - startMs;
-      recordLatency(`juridico:${tipo}`, durationMs);
+      recordLatency("juridico:chat", durationMs);
       recordTokens(context.organizationId, tokensUsed);
-      await trace.finish({ tokensUsed, iterations, score: documento.validation?.score });
+      await trace.finish({ tokensUsed, iterations });
 
-      return { ...documento, _meta: { iterations, tokensUsed, durationMs } };
+      return {
+        type: documento ? "document" : "text",
+        content: documento ?? responseText,
+        documentId: savedDocId,
+        _meta: { iterations, tokensUsed, durationMs },
+      };
 
     } catch (err) {
-      recordError(`juridico:${tipo}`);
+      recordError("juridico:chat");
       await trace.finish({ error: err.message });
       throw err;
     }
+  }
+
+  // Legacy method — kept for backward compatibility with existing workflows
+  async run({ tipo, area, descricao, partes = [], context }) {
+    const message = `Preciso de: ${tipo}
+Área: ${area ?? "não especificada"}
+Descrição: ${descricao}
+Partes envolvidas: ${partes.length ? JSON.stringify(partes) : "não informadas"}
+
+Gere o documento completo em formato JSON estruturado. Busque a legislação, jurisprudência se necessário, redija e valide.`;
+
+    const result = await this.chat({ message, sessionMessages: [], context });
+
+    if (result.type === "document") return { ...result.content, _meta: result._meta };
+    throw new Error(`JuridicoAgent: resposta não é JSON válido. Raw: ${(typeof result.content === "string" ? result.content : "").slice(0, 300)}`);
   }
 }
 

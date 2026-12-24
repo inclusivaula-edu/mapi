@@ -1,31 +1,24 @@
 import { supabase } from "../../services/dbService.js";
 import { chat } from "../../services/aiService.js";
 
-/**
- * SKILL: searchJurisprudencia
- *
- * Busca jurisprudência relevante (STF, STJ, TST, TRFs) para um tema.
- * Base local primeiro, fallback via IA com precedentes conhecidos.
- *
- * AVISO: Jurisprudência tem data — o modelo pode não conhecer
- * decisões recentes. Sempre inclua disclaimer de verificação.
- *
- * @param {string} tema    - Tema jurídico
- * @param {string} tribunal - Tribunal preferido (ex: "STJ", "TST", "STF")
- * @param {string} orgId   - ID da organização
- */
 export async function searchJurisprudencia(tema, tribunal, orgId) {
-  // 1. Base local da organização
-  if (orgId) {
-    const { data } = await supabase
-      .from("legal_precedents")
-      .select("tribunal, numero, ementa, data_julgamento")
-      .eq("organization_id", orgId)
-      .ilike("ementa", `%${tema}%`)
-      .limit(3);
+  // 1. Base local: org-specific + global seeds
+  let query = supabase
+    .from("legal_precedents")
+    .select("tribunal, numero, ementa, data_julgamento")
+    .ilike("ementa", `%${tema}%`)
+    .limit(5);
 
-    if (data?.length > 0) return data;
+  if (tribunal && tribunal !== "qualquer") query = query.eq("tribunal", tribunal);
+
+  if (orgId) {
+    query = query.or(`organization_id.eq.${orgId},organization_id.is.null`);
+  } else {
+    query = query.is("organization_id", null);
   }
+
+  const { data } = await query;
+  if (data?.length > 0) return data;
 
   // 2. Fallback via IA
   try {
